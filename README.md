@@ -36,7 +36,7 @@ L'API s'appuie sur un stockage en mémoire thread-safe pré-rempli avec des doss
 - `economie_estimee_kwh` : estimation calculée automatiquement selon `surface_m2`, `dpe_actuel` et `type_dossier`
 - `co2_evite_kg` : émissions de CO₂ évitées estimées automatiquement
 
-La documentation interactive Swagger / OpenAPI est accessible sur `/docs` et `/redoc`.
+La console web de suivi est disponible sur `/` et la documentation interactive Swagger / OpenAPI sur `/docs` et `/redoc`.
 
 ---
 

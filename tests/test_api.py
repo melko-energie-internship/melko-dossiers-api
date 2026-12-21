@@ -15,6 +15,13 @@ def reset_in_memory_store() -> None:
     store.reset()
 
 
+def test_dashboard_root_returns_html() -> None:
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "text/html" in response.headers["content-type"]
+    assert "Melko Énergie" in response.text
+
+
 def test_healthz_probe() -> None:
     response = client.get("/healthz")
     assert response.status_code == 200

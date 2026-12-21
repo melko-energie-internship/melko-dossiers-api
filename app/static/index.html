@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Melko Énergie — Registre des dossiers CEE</title>
+  <style>
+    :root {
+      --bg-canvas: #f5f6f8;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f0f2f5;
+      --ink-primary: #111318;
+      --ink-secondary: #3f4652;
+      --ink-muted: #667080;
+      --border: #dfe3ea;
+      --border-strong: #c7cdd8;
+      --blue: #1e4ed8;
+      --blue-hover: #173fb3;
+      --blue-tint: #eef3ff;
+      --danger: #b42318;
+      --danger-bg: #fef3f2;
+      --ok: #166534;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Barre supérieure */
+    .topbar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      height: 54px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 22px;
+      height: 22px;
+      background: var(--ink-primary);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 3px;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-name {
+      font-weight: 600;
+      font-size: 14px;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sep {
+      color: var(--border-strong);
+    }
+
+    .brand-sub {
+      color: var(--ink-muted);
+      font-size: 13px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 12px;
+    }
+
+    .health-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--ink-secondary);
+      padding: 4px 10px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--bg-canvas);
+    }
+
+    .health-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ink-muted);
+    }
+
+    .health-dot.ok {
+      background: var(--ok);
+    }
+
+    .health-dot.err {
+      background: var(--danger);
+    }
+
+    .doc-link {
+      color: var(--blue);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .doc-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Conteneur principal */
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .page-head {
+      margin-bottom: 20px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .page-desc {
+      margin: 4px 0 0;
+      color: var(--ink-muted);
+      font-size: 13px;
+    }
+
+    /* Bandeau KPI sobre à séparateurs verticaux */
+    .kpi-strip {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      margin-bottom: 20px;
+    }
+
+    .kpi-cell {
+      padding: 16px 20px;
+      border-right: 1px solid var(--border);
+    }
+
+    .kpi-cell:last-child {
+      border-right: none;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .kpi-unit {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      margin-left: 4px;
+    }
+
+    /* Grille principale */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 330px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    .panel-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    /* Onglets de filtre */
+    .filter-tabs {
+      display: flex;
+      gap: 4px;
+    }
+
+    .filter-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+
+    .filter-btn:hover {
+      color: var(--ink-primary);
+      background: var(--bg-subtle);
+    }
+
+    .filter-btn.active {
+      color: var(--blue);
+      background: var(--blue-tint);
+      border-color: #c7d7fe;
+    }
+
+    /* Tableau */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: #fafbfc;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      font-size: 13px;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: #fafbfc;
+    }
+
+    .id-chip {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      background: var(--bg-subtle);
+      padding: 2px 6px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+    }
+
+    .client-name {
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    .type-tag {
+      font-size: 11px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .dpe-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+    }
+
+    .status-select {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      cursor: pointer;
+    }
+
+    .status-select.is-conforme {
+      border-color: #bbf7d0;
+      background: #f0fdf4;
+      color: #166534;
+    }
+
+    .status-select.is-instruction {
+      border-color: #bfdbfe;
+      background: var(--blue-tint);
+      color: var(--blue);
+    }
+
+    .status-select:focus {
+      outline: 2px solid var(--blue);
+      outline-offset: 1px;
+    }
+
+    .empty-row {
+      text-align: center;
+      color: var(--ink-muted);
+      padding: 28px 16px;
+    }
+
+    /* Formulaire latéral */
+    .form-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      margin-bottom: 5px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 13px;
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+    }
+
+    .field input:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 2px rgba(30, 78, 216, 0.14);
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 92px;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      margin-top: 4px;
+      width: 100%;
+      background: var(--blue);
+      color: #ffffff;
+      border: none;
+      border-radius: 4px;
+      padding: 9px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: var(--blue-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .feedback {
+      font-size: 12px;
+      padding: 8px 10px;
+      border-radius: 4px;
+      display: none;
+    }
+
+    .feedback.error {
+      display: block;
+      color: var(--danger);
+      background: var(--danger-bg);
+      border: 1px solid #fecdca;
+    }
+
+    .feedback.success {
+      display: block;
+      color: var(--ok);
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+    }
+
+    @media (max-width: 980px) {
+      .kpi-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .kpi-cell:nth-child(2) {
+        border-right: none;
+      }
+      .kpi-cell:nth-child(1),
+      .kpi-cell:nth-child(2) {
+        border-bottom: 1px solid var(--border);
+      }
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .container {
+        padding: 16px;
+      }
+      .kpi-strip {
+        grid-template-columns: 1fr;
+      }
+      .kpi-cell {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .kpi-cell:last-child {
+        border-bottom: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">M</span>
+      <span class="brand-name">Melko Énergie</span>
+      <span class="brand-sep">/</span>
+      <span class="brand-sub">Conformité &amp; Dossiers CEE</span>
+    </div>
+    <div class="topbar-right">
+      <span class="health-pill" title="État de la sonde /healthz">
+        <span id="health-dot" class="health-dot"></span>
+        <span id="health-text">API : vérification</span>
+      </span>
+      <a class="doc-link" href="/docs" target="_blank" rel="noopener">Documentation OpenAPI</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">Registre des dossiers énergétiques</h1>
+        <p class="page-desc">Suivi réglementaire et estimation automatique des économies d'énergie (kWh) et émissions évitées (kgCO₂e).</p>
+      </div>
+    </div>
+
+    <section class="kpi-strip" aria-label="Indicateurs globaux">
+      <div class="kpi-cell">
+        <div class="kpi-label">Dossiers suivis</div>
+        <div class="kpi-value num" id="kpi-total">—</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">Dossiers conformes</div>
+        <div class="kpi-value num" id="kpi-conformes">—</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">Économie estimée cumulée</div>
+        <div class="kpi-value num"><span id="kpi-kwh">—</span><span class="kpi-unit">kWh/an</span></div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">CO₂ évité cumulé</div>
+        <div class="kpi-value num"><span id="kpi-co2">—</span><span class="kpi-unit">kgCO₂e/an</span></div>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <section class="panel" aria-label="Liste des dossiers">
+        <div class="panel-header">
+          <h2 class="panel-title">Dossiers enregistrés</h2>
+          <div class="filter-tabs" role="tablist" aria-label="Filtrer par statut">
+            <button type="button" class="filter-btn active" data-statut="">Tous</button>
+            <button type="button" class="filter-btn" data-statut="EN_ATTENTE">En attente</button>
+            <button type="button" class="filter-btn" data-statut="EN_INSTRUCTION">En instruction</button>
+            <button type="button" class="filter-btn" data-statut="CONFORME">Conforme</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Client / Site</th>
+                <th>Dispositif</th>
+                <th>DPE</th>
+                <th>Surface</th>
+                <th>Économie</th>
+                <th>CO₂ évité</th>
+                <th>Statut</th>
+              </tr>
+            </thead>
+            <tbody id="dossiers-tbody">
+              <tr><td colspan="8" class="empty-row">Chargement des dossiers…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <aside class="panel" aria-label="Créer un dossier">
+        <div class="panel-header">
+          <h2 class="panel-title">Nouveau dossier</h2>
+        </div>
+        <form id="create-form" class="form-body">
+          <div class="field">
+            <label for="client">Client ou maître d'ouvrage</label>
+            <input id="client" name="client" type="text" required minlength="2" maxlength="120" placeholder="Ex. Copropriété Voltaire" />
+          </div>
+
+          <div class="field">
+            <label for="type_dossier">Type de dossier</label>
+            <select id="type_dossier" name="type_dossier">
+              <option value="CEE">CEE (Certificats d'Économies d'Énergie)</option>
+              <option value="RENOVATION_THERMIQUE">Rénovation thermique</option>
+              <option value="AUDIT_REGLEMENTAIRE">Audit réglementaire</option>
+            </select>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="surface_m2">Surface traitée (m²)</label>
+              <input id="surface_m2" name="surface_m2" type="number" step="0.1" min="0.1" required placeholder="1200" />
+            </div>
+            <div class="field">
+              <label for="dpe_actuel">DPE</label>
+              <select id="dpe_actuel" name="dpe_actuel">
+                <option value="G">G</option>
+                <option value="F" selected>F</option>
+                <option value="E">E</option>
+                <option value="D">D</option>
+                <option value="C">C</option>
+                <option value="B">B</option>
+                <option value="A">A</option>
+              </select>
+            </div>
+          </div>
+
+          <button id="submit-btn" class="btn-primary" type="submit">Enregistrer le dossier</button>
+          <div id="form-feedback" class="feedback" role="status"></div>
+        </form>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    const fmt = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
+    const TYPE_LABELS = {
+      CEE: "CEE",
+      AUDIT_REGLEMENTAIRE: "Audit réglementaire",
+      RENOVATION_THERMIQUE: "Rénovation thermique",
+    };
+
+    let activeStatut = "";
+    let allDossiers = [];
+
+    function statusClass(statut) {
+      if (statut === "CONFORME") return "is-conforme";
+      if (statut === "EN_INSTRUCTION") return "is-instruction";
+      return "";
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    async function checkHealth() {
+      const dot = document.getElementById("health-dot");
+      const label = document.getElementById("health-text");
+      try {
+        const res = await fetch("/healthz");
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        dot.className = "health-dot ok";
+        label.textContent = "API : opérationnelle";
+      } catch {
+        dot.className = "health-dot err";
+        label.textContent = "API : indisponible";
+      }
+    }
+
+    function renderKpis(dossiers) {
+      const total = dossiers.length;
+      const conformes = dossiers.filter((d) => d.statut === "CONFORME").length;
+      const totalKwh = dossiers.reduce((acc, d) => acc + d.economie_estimee_kwh, 0);
+      const totalCo2 = dossiers.reduce((acc, d) => acc + d.co2_evite_kg, 0);
+
+      document.getElementById("kpi-total").textContent = total;
+      document.getElementById("kpi-conformes").textContent = `${conformes} / ${total}`;
+      document.getElementById("kpi-kwh").textContent = fmt.format(totalKwh);
+      document.getElementById("kpi-co2").textContent = fmt.format(totalCo2);
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("dossiers-tbody");
+      const items = activeStatut
+        ? allDossiers.filter((d) => d.statut === activeStatut)
+        : allDossiers;
+
+      if (items.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="empty-row">Aucun dossier pour ce filtre.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = items.map((d) => `
+        <tr>
+          <td><span class="id-chip mono">${escapeHtml(d.id)}</span></td>
+          <td class="client-name">${escapeHtml(d.client)}</td>
+          <td class="type-tag">${escapeHtml(TYPE_LABELS[d.type_dossier] || d.type_dossier)}</td>
+          <td><span class="dpe-box">${escapeHtml(d.dpe_actuel)}</span></td>
+          <td class="num">${fmt.format(d.surface_m2)} m²</td>
+          <td class="num">${fmt.format(d.economie_estimee_kwh)} kWh</td>
+          <td class="num">${fmt.format(d.co2_evite_kg)} kg</td>
+          <td>
+            <select class="status-select ${statusClass(d.statut)}" data-id="${escapeHtml(d.id)}" aria-label="Statut du dossier ${escapeHtml(d.id)}">
+              <option value="EN_ATTENTE" ${d.statut === "EN_ATTENTE" ? "selected" : ""}>En attente</option>
+              <option value="EN_INSTRUCTION" ${d.statut === "EN_INSTRUCTION" ? "selected" : ""}>En instruction</option>
+              <option value="CONFORME" ${d.statut === "CONFORME" ? "selected" : ""}>Conforme</option>
+            </select>
+          </td>
+        </tr>
+      `).join("");
+
+      tbody.querySelectorAll(".status-select").forEach((sel) => {
+        sel.addEventListener("change", async (event) => {
+          const selectEl = event.target;
+          const id = selectEl.dataset.id;
+          const newStatut = selectEl.value;
+          selectEl.disabled = true;
+          try {
+            const res = await fetch(`/api/v1/dossiers/${encodeURIComponent(id)}/statut`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ statut: newStatut }),
+            });
+            if (!res.ok) throw new Error("Échec de la mise à jour");
+            await loadDossiers();
+          } catch {
+            await loadDossiers();
+          }
+        });
+      });
+    }
+
+    async function loadDossiers() {
+      const res = await fetch("/api/v1/dossiers");
+      allDossiers = await res.json();
+      renderKpis(allDossiers);
+      renderTable();
+    }
+
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeStatut = btn.dataset.statut;
+        renderTable();
+      });
+    });
+
+    document.getElementById("create-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const form = event.target;
+      const btn = document.getElementById("submit-btn");
+      const feedback = document.getElementById("form-feedback");
+      feedback.className = "feedback";
+      feedback.textContent = "";
+
+      const payload = {
+        client: form.client.value.trim(),
+        type_dossier: form.type_dossier.value,
+        surface_m2: Number(form.surface_m2.value),
+        dpe_actuel: form.dpe_actuel.value,
+      };
+
+      btn.disabled = true;
+      try {
+        const res = await fetch("/api/v1/dossiers", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          const msg = Array.isArray(data.detail)
+            ? data.detail.map((e) => e.msg).join(" — ")
+            : (data.detail || "Données invalides");
+          throw new Error(msg);
+        }
+        form.reset();
+        feedback.className = "feedback success";
+        feedback.textContent = `Dossier ${data.id} enregistré (${fmt.format(data.economie_estimee_kwh)} kWh/an estimés).`;
+        await loadDossiers();
+      } catch (err) {
+        feedback.className = "feedback error";
+        feedback.textContent = err.message || "Erreur lors de l'enregistrement.";
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    checkHealth();
+    loadDossiers();
+  </script>
+</body>
+</html>
+

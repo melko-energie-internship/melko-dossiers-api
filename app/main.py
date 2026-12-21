@@ -1,8 +1,10 @@
 """Point d'entrée FastAPI de l'API de suivi des dossiers CEE Melko Énergie."""
 
+from pathlib import Path
 from typing import Annotated
 
 from fastapi import FastAPI, HTTPException, Query, status
+from fastapi.responses import HTMLResponse
 
 from app.models import (
     Dossier,
@@ -13,6 +15,9 @@ from app.models import (
 )
 from app.store import store
 
+_DASHBOARD_PATH = Path(__file__).resolve().parent / "static" / "index.html"
+_DASHBOARD_HTML = _DASHBOARD_PATH.read_text(encoding="utf-8")
+
 app = FastAPI(
     title="Melko Énergie — API Dossiers CEE",
     description=(
@@ -21,6 +26,12 @@ app = FastAPI(
     ),
     version="1.0.0",
 )
+
+
+@app.get("/", response_class=HTMLResponse, include_in_schema=False)
+def dashboard() -> HTMLResponse:
+    """Console web légère pour consulter et créer des dossiers CEE."""
+    return HTMLResponse(content=_DASHBOARD_HTML)
 
 
 @app.get("/healthz", response_model=HealthResponse, tags=["Sondes"])
