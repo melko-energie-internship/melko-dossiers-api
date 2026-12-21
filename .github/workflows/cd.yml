@@ -1,0 +1,54 @@
+name: CD — Push Amazon ECR (OIDC)
+
+# Ce workflow est séparé de la CI et déclenché uniquement manuellement par défaut
+# pour éviter un échec tant que l'infrastructure AWS (ECR + rôle OIDC dans melko-infra)
+# n'est pas déployée et que le secret AWS_ROLE_ARN n'est pas configuré sur GitHub.
+on:
+  workflow_dispatch:
+  # Décommenter le bloc ci-dessous pour automatiser le push ECR après chaque CI réussie sur main :
+  # workflow_run:
+  #   workflows: ["CI — Melko Dossiers API"]
+  #   types: [completed]
+  #   branches: [main]
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  ECR_REPOSITORY: melko-dossiers-api
+  AWS_REGION: ${{ vars.AWS_REGION || 'eu-west-3' }}
+
+jobs:
+  push-ecr:
+    name: Push vers Amazon ECR (OIDC)
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    steps:
+      - name: Récupérer le code source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Configurer les credentials AWS via OIDC (sans secret statique)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Se connecter à Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Configurer Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Construire et pousser l'image vers ECR
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.event.workflow_run.head_sha || github.sha }}
+            ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:latest
+          cache-from: type=gha
