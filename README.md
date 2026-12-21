@@ -1,14 +1,22 @@
 # Melko Dossiers API (`melko-dossiers-api`)
 
-API REST légère en Python (**FastAPI**) dédiée au suivi et à l'estimation des économies d'énergie et d'émissions de CO₂ évitées pour des dossiers de conformité réglementaire (**CEE**, audits réglementaires, rénovation thermique).
+[![CI — Melko Dossiers API](https://github.com/melko-energie-internship/melko-dossiers-api/actions/workflows/ci.yml/badge.svg)](https://github.com/melko-energie-internship/melko-dossiers-api/actions/workflows/ci.yml)
 
-Ce dépôt fait partie d'une plateforme découpée en trois dépôts distincts au sein de l'organisation GitHub [`melko-energie-internship`](https://github.com/melko-energie-internship) :
+API REST légère en Python (**FastAPI**) et console web intégrée dédiées au suivi et à l'estimation des économies d'énergie et d'émissions de CO₂ évitées pour des dossiers de conformité réglementaire (**CEE**, audits réglementaires, rénovation thermique).
+
+Ce dépôt fait partie d'une plateforme découpée en trois dépôts distincts au sein de l'organisation GitHub [`melko-energie-internship`](https://github.com/melko-energie-internship) *(voir le [README global de l'organisation](https://github.com/melko-energie-internship))* :
 
 | Dépôt | Rôle | Lien |
 | :--- | :--- | :--- |
-| **`melko-dossiers-api`** | API FastAPI, tests `pytest`, `Dockerfile` non-root, pipeline CI/CD | *(ce dépôt)* |
+| **`melko-dossiers-api`** | API FastAPI, console web `/`, tests `pytest`, `Dockerfile` non-root, CI/CD | *(ce dépôt)* |
 | **`melko-k8s`** | Manifestes Kubernetes Kustomize (`base`, `kind` local, `eks` production) | [`melko-energie-internship/melko-k8s`](https://github.com/melko-energie-internship/melko-k8s) |
-| **`melko-infra`** | Infrastructure AWS en Terraform (VPC, ECR, EKS, IAM OIDC) | [`melko-energie-internship/melko-infra`](https://github.com/melko-energie-internship/melko-infra) |
+| **`melko-infra`** | Infrastructure AWS en Terraform (VPC, ECR, EKS, IRSA, OIDC) | [`melko-energie-internship/melko-infra`](https://github.com/melko-energie-internship/melko-infra) |
+
+---
+
+## Architecture globale
+
+![Architecture Cloud, Kubernetes et DevSecOps — Melko Énergie](docs/architecture.png)
 
 ---
 
