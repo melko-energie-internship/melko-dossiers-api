@@ -16,7 +16,7 @@ Ce dépôt fait partie d'une plateforme découpée en trois dépôts distincts a
 
 ## Architecture globale
 
-![Architecture Cloud, Kubernetes et DevSecOps — Melko Énergie](docs/architecture.png)
+![Architecture Cloud, Kubernetes et DevSecOps — Melko Énergie](docs/melko-platform-architecture.png)
 
 ---
 
