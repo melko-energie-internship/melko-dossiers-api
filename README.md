@@ -117,7 +117,7 @@ Les workflows sont séparés en deux fichiers pour isoler l'intégration continu
    - **Job `test`** : installe Python 3.12, vérifie la qualité de code avec **Ruff** (`ruff check .`), puis exécute la suite **`pytest -v`**.
    - **Job `build-and-scan`** (`needs: test`) : construit l'image Docker taggée avec `${{ github.sha }}`, puis exécute **Trivy** (`aquasecurity/trivy-action`) en bloquant le pipeline (`exit-code: 1`) sur toute vulnérabilité `HIGH` ou `CRITICAL` disposant d'un correctif (`ignore-unfixed: true`).
 2. **CD — [`.github/workflows/cd.yml`](.github/workflows/cd.yml)** (séparé, déclenché via `workflow_dispatch` par défaut) :
-   - **Job `push-ecr`** : s'authentifie auprès d'AWS via **OIDC** (`aws-actions/configure-aws-credentials`, sans clé IAM statique) puis pousse l'image vers le dépôt Amazon ECR `melko-dossiers-api` avec les tags `${{ github.sha }}` et `latest`.
+   - **Job `push-ecr`** : s'authentifie auprès d'AWS via **OIDC** (`aws-actions/configure-aws-credentials`, sans clé IAM statique) puis pousse l'image vers le dépôt Amazon ECR `melko-dossiers-api` avec le tag immuable du commit SHA (`${{ github.sha }}`).
    - Le déclenchement automatique (`workflow_run` après succès de la CI sur `main`) est prêt et commenté dans le fichier afin de pouvoir être activé dès que l'infrastructure [`melko-infra`](https://github.com/melko-energie-internship/melko-infra) est provisionnée.
 
 ### Configuration requise sur GitHub (pour le workflow `cd.yml`)
