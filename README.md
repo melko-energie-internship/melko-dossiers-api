@@ -46,6 +46,9 @@ L'API s'appuie sur un stockage en mémoire thread-safe pré-rempli avec des doss
 
 La console web de suivi est disponible sur `/` et la documentation interactive Swagger / OpenAPI sur `/docs` et `/redoc`.
 
+![Console web Melko Énergie](https://raw.githubusercontent.com/melko-energie-internship/.github/main/assets/demo-alb-dashboard.png)
+![Swagger OpenAPI Melko Énergie](https://raw.githubusercontent.com/melko-energie-internship/.github/main/assets/demo-openapi-docs.png)
+
 ---
 
 ## Lancer le projet en local
